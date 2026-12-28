@@ -1,11 +1,22 @@
 const CACHE_PREFIX = 'smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/app-icon.svg'];
+const CACHE_NAME = CACHE_PREFIX + 'v3';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icons/app-icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    // Cache each shell resource independently so one optional asset cannot abort worker installation.
+    await Promise.allSettled(APP_SHELL.map(async path => {
+      const response = await fetch(path, { cache: 'no-cache' });
+      if (response && response.ok) await cache.put(path, response);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -25,7 +36,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // HTML navigations always try GitHub Pages first so published updates are discovered.
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -40,7 +50,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache only same-origin static assets; never intercept or modify localStorage.
   if (['style', 'script', 'image', 'font'].includes(request.destination) ||
       url.pathname.endsWith('.webmanifest') || url.pathname.endsWith('.svg')) {
     event.respondWith((async () => {
