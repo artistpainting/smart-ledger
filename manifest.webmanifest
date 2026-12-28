@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "الدفتر الذكي | لإدارة حسابات الزبائن",
+  "short_name": "الدفتر الذكي",
+  "description": "دفتر ذكي لإدارة حسابات الزبائن والفواتير مع حفظ محلي مشفر.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1b5e20",
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
