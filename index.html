@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الدفتر الذكي | لإدارة حسابات الزبائن</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap");
+  :root {
+    --primary: #1b5e20;
+    --primary-light: #e8f5e9;
+    --secondary: #0277bd;
+    --warning: #ef6c00;
+    --danger: #c62828;
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #212121;
+    --muted: #616161;
+    --border: #e0e0e0;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+  header {
+    background-color: var(--primary);
+    color: white;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand-block { display:flex; flex-direction:column; gap:1px; }
+  header h1 { margin:0; font-size:1.28rem; line-height:1.35; }
+  .brand-subtitle { font-size:.82rem; opacity:.9; font-weight:400; }
+  .header-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 6px;
+    width: 100%;
+    flex: 0 0 100%;
+  }
+  .header-actions button {
+    min-width: 0;
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: white;
+    padding: 7px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: clamp(0.62rem, 2.5vw, 0.82rem);
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+  .header-actions button:hover {
+    background: rgba(255,255,255,0.28);
+  }
+  .app-footer { text-align:center; padding:16px 10px 8px; color:#52615a; font-family:"Cairo",sans-serif; font-size:11px; opacity:.48; letter-spacing:.2px; }
+  .lock-screen { position:fixed; inset:0; z-index:9999; background:linear-gradient(145deg,#123b2b,#1b5e20); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .lock-panel { width:100%; max-width:370px; background:#fff; border-radius:18px; padding:26px 22px; box-shadow:0 18px 55px rgba(0,0,0,.25); text-align:center; }
+  .lock-panel h2 { margin:0 0 4px; color:#1b5e20; font-size:1.45rem; }
+  .lock-panel p { margin:0 0 18px; color:#66736b; font-size:.9rem; }
+  .lock-panel input { width:100%; padding:13px; border:1px solid #d8e2da; border-radius:10px; text-align:center; font-size:1.25rem; letter-spacing:5px; margin:7px 0; }
+  .lock-panel .btn { width:100%; margin-top:10px; }
+  .lock-error { color:#c62828; min-height:20px; font-size:.82rem; margin-top:6px; }
+  .container {
+    max-width: 920px;
+    margin: 16px auto;
+    padding: 0 14px;
+  }
+
+  /* Summary Dashboard */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border-right: 4px solid var(--primary);
+  }
+  .stat-card.debt { border-right-color: var(--danger); }
+  .stat-card.paid { border-right-color: var(--secondary); }
+  .stat-card.net { border-right-color: var(--warning); }
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .stat-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--text);
+  }
+  .stat-card.debt .stat-value { color: var(--danger); }
+  .stat-card.paid .stat-value { color: var(--secondary); }
+  .stat-card.net .stat-value { color: var(--warning); }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .card-title {
+    margin: 0 0 12px 0;
+    font-size: 1.1rem;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .auto-save-badge {
+    font-size: 0.8rem;
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .entry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-weight: bold;
+  }
+  input[type="text"], input[type="number"], input[type="tel"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.98rem;
+    background: #fff;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  input[readonly] {
+    background-color: #f1f8e9;
+    font-weight: bold;
+    color: var(--primary);
+  }
+  .customer-select-row {
+    display: flex;
+    gap: 6px;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-secondary { background: var(--secondary); color: white; }
+  .btn-warning { background: var(--warning); color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-purple { background: #6a1b9a; color: white; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-whatsapp { background: #25d366; color: white; }
+
+  .list-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .customer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .customer-item:last-child {
+    border-bottom: none;
+  }
+  .customer-info h3 {
+    margin: 0 0 4px 0;
+    font-size: 1.1rem;
+  }
+  .customer-meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .balance-badge {
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+  .customer-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 300;
+    padding: 16px;
+  }
+  .modal {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-header h2 { margin: 0; font-size: 1.2rem; }
+
+  /* Invoice Table Styling */
+  .invoice-box {
+    border: 2px solid #212121;
+    padding: 20px;
+    background: #fff;
+    margin-top: 10px;
+  }
+  .inv-top {
+    text-align: center;
+    border-bottom: 2px solid #212121;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .inv-top h2 { margin: 0 0 4px 0; font-size: 1.4rem; }
+  .inv-top p { margin: 0; font-size: 1rem; color: #424242; }
+  .inv-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-weight: bold;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  table.inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+  table.inv-table th, table.inv-table td {
+    border: 1px solid #212121;
+    padding: 8px 10px;
+    text-align: right;
+  }
+  table.inv-table th {
+    background-color: #eeeeee;
+  }
+  table.inv-table td.center, table.inv-table th.center {
+    text-align: center;
+  }
+  .inv-summary {
+    margin-top: 14px;
+    border-top: 2px solid #212121;
+    padding-top: 10px;
+  }
+  .inv-summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 1.05rem;
+  }
+  .inv-summary-row.total {
+    font-weight: bold;
+    font-size: 1.15rem;
+    border-top: 1px solid #bdbdbd;
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+
+  .invoice-brand-footer { text-align:center; margin-top:18px; padding-top:7px; color:#52615a; opacity:.48; font-family:"Cairo",sans-serif; font-size:10px; font-weight:400; }
+  /* Mobile invoice: preserve the reference hierarchy and spacing without splitting words */
+  @media screen and (max-width: 600px) {
+    #invoiceModal {
+      padding: 7px;
+      align-items: flex-start;
+      overflow-y: auto;
+    }
+    #invoiceModal .modal {
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(100dvh - 14px);
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 10px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    #invoiceModal .modal-header {
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+    }
+    #invoiceModal .modal-header h2 { font-size: 1rem; }
+    #invoiceModal .modal-header .btn { padding: 6px 9px; font-size: .78rem; }
+
+    #printableInvoice {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      margin-top: 7px;
+      padding: 15px 12px 13px;
+      border: 1.5px solid #212121;
+      background: #fff;
+      overflow: hidden;
+    }
+    #printableInvoice .inv-top {
+      text-align: center;
+      padding: 13px 4px 15px;
+      margin: 0 0 15px;
+      border-bottom: 2px solid #212121;
+    }
+    #printableInvoice .inv-top h2 {
+      margin: 0 0 10px;
+      font-size: 1.28rem;
+      line-height: 1.5;
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    #printableInvoice .inv-top p { font-size: .88rem; line-height: 1.6; }
+
+    #printableInvoice .inv-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      margin: 0 0 14px;
+      font-size: .86rem;
+      line-height: 1.7;
+      text-align: right;
+    }
+    #printableInvoice .inv-meta span { min-width: 0; }
+
+    #printableInvoice table.inv-table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+      border-spacing: 0;
+      margin: 0;
+      font-size: clamp(.62rem, 2.55vw, .76rem);
+      line-height: 1.5;
+      border: 1px solid #000;
+    }
+    #printableInvoice table.inv-table th,
+    #printableInvoice table.inv-table td {
+      box-sizing: border-box;
+      border: 1px solid #000;
+      padding: 7px 3px;
+      text-align: center;
+      vertical-align: middle;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      hyphens: none;
+    }
+    /* الأعمدة الرقمية تأخذ أقل عرض يكفي لقيمها، والصنف يأخذ المساحة المتبقية */
+    #printableInvoice table.inv-table th:nth-child(1),
+    #printableInvoice table.inv-table td:nth-child(1) { width: 1%; padding-left: 2px; padding-right: 2px; }
+    #printableInvoice table.inv-table th:nth-child(2),
+    #printableInvoice table.inv-table td:nth-child(2) { width: auto; min-width: 34%; text-align: right; padding-right: 6px; overflow-wrap: anywhere; }
+    #printableInvoice table.inv-table th:nth-child(3),
+    #printableInvoice table.inv-table td:nth-child(3),
+    #printableInvoice table.inv-table th:nth-child(4),
+    #printableInvoice table.inv-table td:nth-child(4),
+    #printableInvoice table.inv-table th:nth-child(5),
+    #printableInvoice table.inv-table td:nth-child(5) { white-space: nowrap; width: 1%; padding-left: 4px; padding-right: 4px; }
+
+    #printableInvoice .inv-summary {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 0;
+    }
+    #printableInvoice .inv-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 0;
+      font-size: .84rem;
+      line-height: 1.7;
+    }
+    #printableInvoice .inv-summary-row span:first-child {
+      flex: 1 1 auto;
+      text-align: right;
+      min-width: 0;
+    }
+    #printableInvoice .inv-summary-row span:last-child {
+      flex: 0 0 auto;
+      text-align: left;
+      white-space: nowrap;
+    }
+    #printableInvoice .inv-summary-row.total {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #bdbdbd;
+      font-size: .94rem;
+      font-weight: 700;
+    }
+    #printableInvoice .invoice-brand-footer {
+      margin-top: 22px;
+      padding-top: 5px;
+      font-size: 10px;
+    }
+    #invoiceModal > .modal > .no-print:last-child {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px !important;
+      margin-top: 12px !important;
+    }
+    #invoiceModal > .modal > .no-print:last-child .btn {
+      min-width: 0;
+      padding: 8px 4px;
+      font-size: .72rem;
+      white-space: normal;
+      line-height: 1.45;
+    }
+  }
+
+  /* Print Styles */
+  @media print {
+    body * { visibility: hidden; }
+    #invoiceModal, #invoiceModal * { visibility: visible; }
+    #invoiceModal {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white;
+      padding: 0;
+    }
+    .no-print { display: none !important; }
+    .modal { box-shadow: none; max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-block">
+    <h1>الدفتر الذكي</h1>
+    <div class="brand-subtitle">لإدارة حسابات الزبائن</div>
+  </div>
+  <div class="header-actions">
+    <button onclick="lockApp()">🔒 قفل التطبيق</button>
+    <button onclick="openAddCustomerModal()">➕ زبون جديد</button>
+    <button onclick="openRolloverModal()">🔄 ترحيل لشهر جديد</button>
+    <button onclick="openSettings()">⚙️ الإعدادات والشهر</button>
+    <button onclick="exportBackup()">💾 نسخ احتياطي</button>
+    <button onclick="document.getElementById('restoreFile').click()">📂 استعادة</button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+</header>
+
+<div class="container">
+  <!-- ملخص إجمالي ديون البقالة الكلي -->
+  <div class="summary-grid">
+    <div class="stat-card net">
+      <div class="stat-label">💰 صافي الديون المتبقية عند الزبائن</div>
+      <div class="stat-value" id="globalNetDebt">0 ريال</div>
+    </div>
+    <div class="stat-card debt">
+      <div class="stat-label">🛒 إجمالي المشتريات (الشهر الحالي)</div>
+      <div class="stat-value" id="globalTotalDebt">0 ريال</div>
+    </div>
+    <div class="stat-card paid">
+      <div class="stat-label">✅ إجمالي المقبوضات / السداد</div>
+      <div class="stat-value" id="globalTotalPaid">0 ريال</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">👥 عدد الزبائن المدينين</div>
+      <div class="stat-value" id="globalDebtorsCount">0 زبون</div>
+    </div>
+  </div>
+
+  <!-- بطاقة التسجيل السريع -->
+  <div class="card">
+    <div class="card-title">
+      <span>📝 تسجيل عملية جديدة</span>
+      <span class="auto-save-badge" id="saveIndicator">✔️ الحفظ التلقائي مفعل</span>
+    </div>
+
+    <div class="entry-grid">
+      <div class="form-group">
+        <label>نوع العملية:</label>
+        <select id="entryType" onchange="toggleEntryFields()">
+          <option value="DEBT">إضافة دين (مشتريات)</option>
+          <option value="PAYMENT">سداد دفعة نقدية</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="grid-column: span 2;">
+        <label>اختر الزبون: *</label>
+        <div class="customer-select-row">
+          <select id="entryCustomerSelect">
+            <option value="">-- اختر الزبون من القائمة --</option>
+          </select>
+          <button type="button" class="btn btn-outline" title="إضافة زبون جديد" onclick="openAddCustomerModal()">➕</button>
+        </div>
+      </div>
+
+      <div class="form-group" id="itemGroup">
+        <label>الصنف: *</label>
+        <input type="text" id="entryItem" placeholder="مثال: سكر، حليب، أرز...">
+      </div>
+
+      <div class="form-group" id="qtyGroup">
+        <label>الكمية: *</label>
+        <input type="number" id="entryQty" value="1" min="0.1" step="any" oninput="calculateLineTotal()">
+      </div>
+
+      <div class="form-group" id="unitPriceGroup">
+        <label>سعر الوحدة (ريال): *</label>
+        <input type="number" id="entryUnitPrice" step="any" placeholder="0" oninput="calculateLineTotal()" onkeydown="if(event.key==='Enter') addTransaction()">
+      </div>
+
+      <div class="form-group">
+        <label id="totalPriceLabel">السعر الإجمالي (ريال):</label>
+        <input type="number" id="entryTotalPrice" step="any" placeholder="0" readonly onkeydown="if(event.key==='Enter') addTransaction()">
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-primary" onclick="addTransaction()">✔️ حفظ العملية فوراً</button>
+    </div>
+  </div>
+
+  <!-- قائمة حسابات الزبائن -->
+  <div class="card">
+    <div class="list-toolbar">
+      <h2 style="margin:0; font-size:1.15rem;">حسابات الزبائن (<span id="currentMonthBadge"></span>)</h2>
+      <div class="toolbar-controls">
+        <input type="text" id="searchInput" placeholder="بحث باسم الزبون..." style="max-width:210px;" onkeyup="renderCustomers()">
+        <button class="btn btn-outline" onclick="openAddCustomerModal()">➕ زبون جديد</button>
+      </div>
+    </div>
+    <div id="customersList"></div>
+  </div>
+</div>
+
+<!-- نافذة إضافة / تعديل بيانات زبون -->
+<div class="modal-backdrop" id="customerModal">
+  <div class="modal" style="max-width:450px;">
+    <div class="modal-header">
+      <h2 id="custModalTitle">إضافة زبون جديد</h2>
+      <button class="btn btn-outline" onclick="closeModal('customerModal')">✖ إغلاق</button>
+    </div>
+    <input type="hidden" id="editCustId">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="form-group">
+        <label>اسم الزبون (ثلاثي أو رباعي لعدم التشابه): *</label>
+        <input type="text" id="custNameInput" placeholder="مثال: خالد عبدالله سالم">
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف / الواتساب (مهم للإرسال المباشر):</label>
+        <input type="tel" id="custPhoneInput" placeholder="مثال: 777123456">
+      </div>
+      <div class="form-group" id="initDebtGroup">
+        <label>رصيد افتتاحي / حساب سابق (اختياري):</label>
+        <input type="number" id="custInitialDebt" placeholder="0" step="any">
+      </div>
+      <button class="btn btn-primary" onclick="saveCustomerForm()">✔️ حفظ البيانات</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة ترحيل الأرصدة لشهر جديد -->
+<div class="modal-backdrop" id="rolloverModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>🔄 ترحيل الأرصدة إلى شهر جديد</h2>
+      <button class="btn btn-outline" onclick="closeModal('rolloverModal')">✖ إغلاق</button>
+    </div>
+    <p style="color:#424242; line-height:1.6; margin-top:0;">
+      سيقوم هذا الإجراء بإغلاق فواتير الشهر الحالي (<strong><span id="rolloverOldMonth"></span></strong>)، وتصفية التفاصيل القديمة، وترحيل <strong>الصافي المتبقي فقط</strong> لكل زبون كبند (رصيد سابق مرحل) في الشهر الجديد.
+    </p>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>اسم الشهر الجديد: *</label>
+      <input type="text" id="rolloverNewMonth" placeholder="مثال: يناير 2027">
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('rolloverModal')">إلغاء</button>
+      <button class="btn btn-warning" onclick="executeRollover()">🔄 تأكيد الترحيل الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الفاتورة والطباعة والحفظ كصورة PNG -->
+<div class="modal-backdrop" id="invoiceModal">
+  <div class="modal">
+    <div class="modal-header no-print">
+      <h2>معاينة الفاتورة</h2>
+      <button class="btn btn-outline" onclick="closeModal('invoiceModal')">✖ إغلاق</button>
+    </div>
+    <div class="invoice-box" id="printableInvoice">
+      <div class="inv-top">
+        <h2 id="invStoreName">بقالة الأمانة</h2>
+        <p id="invOwnerName">إدارة: صاحب البقالة</p>
+      </div>
+      <div class="inv-meta">
+        <span>اسم الزبون: <span id="invCustomerName"></span></span>
+        <span>حساب شهر: <span id="invMonth"></span></span>
+      </div>
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th class="center" style="width:45px;">م</th>
+            <th>الصنف</th>
+            <th class="center" style="width:75px;">الكمية</th>
+            <th class="center" style="width:95px;">سعر الوحدة</th>
+            <th class="center" style="width:105px;">الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="invTableBody"></tbody>
+      </table>
+      <div class="inv-summary">
+        <div class="inv-summary-row">
+          <span>إجمالي المشتريات:</span>
+          <span id="invTotalDebt">0</span>
+        </div>
+        <div class="inv-summary-row">
+          <span>إجمالي المدفوع / المسدد:</span>
+          <span id="invTotalPaid">0</span>
+        </div>
+        <div class="inv-summary-row total">
+          <span>الصافي المتبقي المطلوب:</span>
+          <span id="invRemaining">0</span>
+        </div>
+      </div>
+      <div class="invoice-brand-footer">الدفتر الذكي nag3mad</div>
+    </div>
+    <div class="no-print" style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+      <button class="btn btn-purple" onclick="downloadInvoiceAsPNG()">🖼️ حفظ كصورة PNG</button>
+      <button class="btn btn-whatsapp" onclick="sendDirectWhatsApp(currentInvoiceCustomer?.id)">📲 إرسال واتساب</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تفاصيل وتعديل عمليات الزبون -->
+<div class="modal-backdrop" id="detailsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailsCustomerTitle">كشف حساب الزبون</h2>
+      <button class="btn btn-outline" onclick="closeModal('detailsModal')">✖ إغلاق</button>
+    </div>
+    <div id="customerTransactionsList"></div>
+  </div>
+</div>
+
+<!-- نافذة إعدادات البقالة والشهر -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" style="max-width:450px;">
+    <div class="modal-header">
+      <h2>إعدادات البقالة والفاتورة</h2>
+      <button class="btn btn-outline" onclick="closeModal('settingsModal')">✖ إغلاق</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="form-group">
+        <label>اسم البقالة:</label>
+        <input type="text" id="setStoreName">
+      </div>
+      <div class="form-group">
+        <label>اسم صاحب البقالة:</label>
+        <input type="text" id="setOwnerName">
+      </div>
+      <div class="form-group">
+        <label>حساب شهر (يظهر في رأس الفاتورة):</label>
+        <input type="text" id="setMonth">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+    </div>
+  </div>
+</div>
+
+<footer class="app-footer">الدفتر الذكي nag3mad</footer>
+
+<!-- قفل محلي برقم سري -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-panel">
+    <h2>الدفتر الذكي</h2>
+    <p id="lockMessage">أنشئ رقماً سرياً لحماية بيانات حسابات الزبائن على هذا الجهاز.</p>
+    <div id="pinSetupFields">
+      <input id="newPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="رقم سري (4 أرقام فأكثر)">
+      <input id="confirmPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="تأكيد الرقم السري">
+      <button class="btn btn-primary" onclick="createPin()">حفظ الرقم السري وفتح الدفتر</button>
+    </div>
+    <div id="pinLoginFields" style="display:none">
+      <input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="أدخل الرقم السري">
+      <button class="btn btn-primary" onclick="unlockApp()">فتح الدفتر بالرقم السري</button>
+      <button class="btn btn-secondary" id="biometricButton" onclick="biometricVerify()">👆 التحقق بالبصمة</button>
+      <button class="btn btn-outline" id="enableBiometricButton" onclick="enableBiometric()">تفعيل بصمة الجهاز</button>
+    </div>
+    <div class="lock-error" id="lockError" role="alert"></div>
+  </div>
+</div>
+
+<script>
+  // --- إدارة البيانات والحفظ التلقائي في المتصفح (LocalStorage) ---
+  const STORAGE_KEY = 'grocery_ledger_v4';
+  const ENCRYPTED_STORAGE_KEY = 'smart_ledger_encrypted_v1';
+  const LEGACY_DATA = localStorage.getItem(STORAGE_KEY);
+  const DEFAULT_DATA = {
+    settings:{storeName:"بقالة الأمانة",ownerName:"محمد أحمد",month:"ديسمبر 2026"},
+    customers:[{id:1,name:"أحمد محمد علي",phone:"777123456",transactions:[
+      {id:101,type:"DEBT",item:"حليب وخبز",qty:2,unitPrice:750,price:1500,date:"2026/12/25"},
+      {id:102,type:"DEBT",item:"سكر وشاي",qty:1,unitPrice:3500,price:3500,date:"2026/12/26"},
+      {id:103,type:"PAYMENT",item:"دفعة نقدية",qty:1,unitPrice:1000,price:1000,date:"2026/12/27"}]}]
+  };
+  let appData = LEGACY_DATA ? JSON.parse(LEGACY_DATA) : DEFAULT_DATA;
+  let activeEncryptionKey = null;
+  async function encryptPayload(data,key) {
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const plain=new TextEncoder().encode(JSON.stringify(data));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+    return {version:1,algorithm:'AES-GCM',iv:bytesToBase64(iv),cipher:bytesToBase64(cipher)};
+  }
+  async function decryptPayload(payload,key) {
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(payload.iv)},key,base64ToBytes(payload.cipher));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  async function derivePinEncryptionKey(pin,salt) {
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function persistEncryptedData() {
+    if(!activeEncryptionKey) throw new Error('الدفتر مقفل؛ افتحه أولاً.');
+    const encrypted=await encryptPayload(appData,activeEncryptionKey);
+    localStorage.setItem(ENCRYPTED_STORAGE_KEY,JSON.stringify(encrypted));
+    localStorage.removeItem(STORAGE_KEY);
+  }
+  async function autoSaveDB() {
+    try {
+      await persistEncryptedData();
+      renderCustomers();
+      const badge=document.getElementById('saveIndicator');
+      badge.innerText='🔐 تم حفظ البيانات مشفرة';
+      badge.style.background='#c8e6c9';
+      setTimeout(()=>{badge.innerText='✔️ الحفظ التلقائي مشفر';badge.style.background='var(--primary-light)';},1500);
+    } catch(e) { alert('تعذر حفظ البيانات المشفرة: '+(e.message||'خطأ غير معروف')); }
+  }
+
+  // --- حساب السعر الإجمالي تلقائياً (الكمية × سعر الوحدة) ---
+  function calculateLineTotal() {
+    const type = document.getElementById('entryType').value;
+    if (type === 'PAYMENT') return;
+
+    const qty = parseFloat(document.getElementById('entryQty').value) || 0;
+    const unitPrice = parseFloat(document.getElementById('entryUnitPrice').value) || 0;
+    const total = qty * unitPrice;
+    document.getElementById('entryTotalPrice').value = total > 0 ? Number(total.toFixed(2)) : '';
+  }
+
+  // --- تبديل الحقول بين الدين والسداد ---
+  function toggleEntryFields() {
+    const type = document.getElementById('entryType').value;
+    const itemGroup = document.getElementById('itemGroup');
+    const qtyGroup = document.getElementById('qtyGroup');
+    const unitPriceGroup = document.getElementById('unitPriceGroup');
+    const totalInput = document.getElementById('entryTotalPrice');
+    const totalLabel = document.getElementById('totalPriceLabel');
+
+    if (type === 'PAYMENT') {
+      itemGroup.style.display = 'none';
+      qtyGroup.style.display = 'none';
+      unitPriceGroup.style.display = 'none';
+      totalInput.readOnly = false;
+      totalInput.value = '';
+      totalLabel.innerText = 'المبلغ المسدد (ريال): *';
+    } else {
+      itemGroup.style.display = 'block';
+      qtyGroup.style.display = 'block';
+      unitPriceGroup.style.display = 'block';
+      totalInput.readOnly = true;
+      totalLabel.innerText = 'السعر الإجمالي (ريال):';
+      calculateLineTotal();
+    }
+  }
+
+  // --- إضافة عملية جديدة (دين أو سداد) ---
+  function addTransaction() {
+    const type = document.getElementById('entryType').value;
+    const customerId = Number(document.getElementById('entryCustomerSelect').value);
+    const item = document.getElementById('entryItem').value.trim();
+    const qty = parseFloat(document.getElementById('entryQty').value) || 1;
+    const unitPrice = parseFloat(document.getElementById('entryUnitPrice').value) || 0;
+    const totalPrice = parseFloat(document.getElementById('entryTotalPrice').value) || 0;
+
+    if (!customerId) {
+      alert("يرجى اختيار الزبون من القائمة المنسدلة أولاً.");
+      document.getElementById('entryCustomerSelect').focus();
+      return;
+    }
+
+    const customer = appData.customers.find(c => c.id === customerId);
+    if (!customer) return;
+
+    if (type === 'DEBT') {
+      if (!item) {
+        alert("يرجى كتابة اسم الصنف.");
+        document.getElementById('entryItem').focus();
+        return;
+      }
+      if (qty <= 0 || unitPrice <= 0 || totalPrice <= 0) {
+        alert("يرجى إدخال الكمية وسعر الوحدة بشكل صحيح.");
+        document.getElementById('entryUnitPrice').focus();
+        return;
+      }
+
+      customer.transactions.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type: 'DEBT',
+        item: item,
+        qty: qty,
+        unitPrice: unitPrice,
+        price: totalPrice,
+        date: new Date().toLocaleDateString('ar-YE')
+      });
+
+      document.getElementById('entryItem').value = '';
+      document.getElementById('entryQty').value = '1';
+      document.getElementById('entryUnitPrice').value = '';
+      document.getElementById('entryTotalPrice').value = '';
+      document.getElementById('entryItem').focus();
+    } else {
+      if (totalPrice <= 0) {
+        alert("يرجى إدخال المبلغ المسدد بشكل صحيح.");
+        document.getElementById('entryTotalPrice').focus();
+        return;
+      }
+
+      customer.transactions.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type: 'PAYMENT',
+        item: 'دفعة سداد نقدية',
+        qty: 1,
+        unitPrice: totalPrice,
+        price: totalPrice,
+        date: new Date().toLocaleDateString('ar-YE')
+      });
+
+      document.getElementById('entryTotalPrice').value = '';
+      document.getElementById('entryTotalPrice').focus();
+    }
+
+    autoSaveDB();
+  }
+
+  // --- إضافة أو تعديل بيانات زبون ---
+  function openAddCustomerModal() {
+    document.getElementById('custModalTitle').innerText = "إضافة زبون جديد";
+    document.getElementById('editCustId').value = "";
+    document.getElementById('custNameInput').value = "";
+    document.getElementById('custPhoneInput').value = "";
+    document.getElementById('custInitialDebt').value = "";
+    document.getElementById('initDebtGroup').style.display = "block";
+    document.getElementById('customerModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('custNameInput').focus(), 100);
+  }
+
+  function openEditCustomerModal(customerId) {
+    const customer = appData.customers.find(c => c.id === customerId);
+    if (!customer) return;
+
+    document.getElementById('custModalTitle').innerText = "تعديل بيانات الزبون";
+    document.getElementById('editCustId').value = customer.id;
+    document.getElementById('custNameInput').value = customer.name;
+    document.getElementById('custPhoneInput').value = customer.phone || "";
+    document.getElementById('initDebtGroup').style.display = "none";
+    document.getElementById('customerModal').style.display = 'flex';
+  }
+
+  function saveCustomerForm() {
+    const editId = document.getElementById('editCustId').value;
+    const name = document.getElementById('custNameInput').value.trim();
+    const phone = document.getElementById('custPhoneInput').value.trim();
+
+    if (!name) {
+      alert("يرجى إدخال اسم الزبون.");
+      return;
+    }
+
+    if (editId) {
+      const customer = appData.customers.find(c => c.id === Number(editId));
+      if (customer) {
+        customer.name = name;
+        customer.phone = phone;
+      }
+      autoSaveDB();
+      closeModal('customerModal');
+    } else {
+      if (appData.customers.some(c => c.name === name)) {
+        alert("هذا الزبون مسجل مسبقاً!");
+        return;
+      }
+
+      const initDebt = parseFloat(document.getElementById('custInitialDebt').value);
+      const transactions = [];
+      if (!isNaN(initDebt) && initDebt > 0) {
+        transactions.push({
+          id: Date.now() + 1,
+          type: "DEBT",
+          item: "رصيد سابق مرحل",
+          qty: 1,
+          unitPrice: initDebt,
+          price: initDebt,
+          date: new Date().toLocaleDateString('ar-YE')
+        });
+      }
+
+      const newId = Date.now();
+      appData.customers.push({
+        id: newId,
+        name,
+        phone,
+        transactions
+      });
+
+      autoSaveDB();
+      document.getElementById('entryCustomerSelect').value = newId;
+      closeModal('customerModal');
+    }
+  }
+
+  // --- ترحيل الرصيد المتبقي إلى شهر جديد ---
+  function openRolloverModal() {
+    document.getElementById('rolloverOldMonth').innerText = appData.settings.month;
+    document.getElementById('rolloverNewMonth').value = "";
+    document.getElementById('rolloverModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('rolloverNewMonth').focus(), 100);
+  }
+
+  function executeRollover() {
+    const newMonth = document.getElementById('rolloverNewMonth').value.trim();
+    if (!newMonth) {
+      alert("يرجى كتابة اسم الشهر الجديد (مثال: يناير 2027).");
+      return;
+    }
+
+    if (!confirm(`هل أنت متأكد من ترحيل جميع الأرصدة المتبقية إلى شهر "${newMonth}"؟\nيفضل أخذ نسخة احتياطية قبل الترحيل.`)) {
+      return;
+    }
+
+    const oldMonthName = appData.settings.month;
+    const today = new Date().toLocaleDateString('ar-YE');
+
+    appData.customers.forEach(customer => {
+      const { remaining } = calculateCustomerTotals(customer);
+      customer.transactions = [];
+      if (remaining > 0) {
+        customer.transactions.push({
+          id: Date.now() + Math.floor(Math.random() * 100000),
+          type: "DEBT",
+          item: `رصيد مرحل من شهر (${oldMonthName})`,
+          qty: 1,
+          unitPrice: remaining,
+          price: remaining,
+          date: today
+        });
+      } else if (remaining < 0) {
+        customer.transactions.push({
+          id: Date.now() + Math.floor(Math.random() * 100000),
+          type: "PAYMENT",
+          item: `رصيد فائض مرحل من شهر (${oldMonthName})`,
+          qty: 1,
+          unitPrice: Math.abs(remaining),
+          price: Math.abs(remaining),
+          date: today
+        });
+      }
+    });
+
+    appData.settings.month = newMonth;
+    autoSaveDB();
+    closeModal('rolloverModal');
+    alert(`✅ تم ترحيل الأرصدة المتبقية بنجاح إلى شهر "${newMonth}".`);
+  }
+
+  // --- حساب الأرصدة وتحديث الإحصائيات الكلية وقائمة الزبائن ---
+  function calculateCustomerTotals(customer) {
+    let totalDebt = 0;
+    let totalPaid = 0;
+    customer.transactions.forEach(t => {
+      const val = Number(t.price || t.amount || 0);
+      if (t.type === 'DEBT') totalDebt += val;
+      else if (t.type === 'PAYMENT') totalPaid += val;
+    });
+    return {
+      totalDebt,
+      totalPaid,
+      remaining: totalDebt - totalPaid
+    };
+  }
+
+  function updateGlobalDashboard() {
+    let grandTotalDebt = 0;
+    let grandTotalPaid = 0;
+    let grandNetRemaining = 0;
+    let debtorsCount = 0;
+
+    appData.customers.forEach(c => {
+      const { totalDebt, totalPaid, remaining } = calculateCustomerTotals(c);
+      grandTotalDebt += totalDebt;
+      grandTotalPaid += totalPaid;
+      if (remaining > 0) {
+        grandNetRemaining += remaining;
+        debtorsCount++;
+      }
+    });
+
+    document.getElementById('globalNetDebt').innerText = `${grandNetRemaining.toLocaleString()} ريال`;
+    document.getElementById('globalTotalDebt').innerText = `${grandTotalDebt.toLocaleString()} ريال`;
+    document.getElementById('globalTotalPaid').innerText = `${grandTotalPaid.toLocaleString()} ريال`;
+    document.getElementById('globalDebtorsCount').innerText = `${debtorsCount} زبون`;
+  }
+
+  function renderCustomers() {
+    document.getElementById('currentMonthBadge').innerText = appData.settings.month || "الشهر الحالي";
+
+    updateGlobalDashboard();
+
+    const selectEl = document.getElementById('entryCustomerSelect');
+    const previousSelected = selectEl.value;
+    selectEl.innerHTML = '<option value="">-- اختر الزبون من القائمة --</option>';
+
+    const sortedCustomers = [...appData.customers].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    sortedCustomers.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.phone ? `${c.name} (${c.phone})` : c.name;
+      selectEl.appendChild(opt);
+    });
+    if (previousSelected) {
+      selectEl.value = previousSelected;
+    }
+
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const listEl = document.getElementById('customersList');
+    listEl.innerHTML = '';
+
+    const filtered = sortedCustomers.filter(c => c.name.toLowerCase().includes(search));
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<p style="text-align:center; color:#757575; padding:20px;">لا يوجد زبائن مسجلون حالياً.</p>';
+      return;
+    }
+
+    filtered.forEach(customer => {
+      const { remaining } = calculateCustomerTotals(customer);
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'customer-item';
+
+      const badgeColor = remaining > 0 ? 'var(--danger)' : (remaining < 0 ? 'var(--secondary)' : 'var(--primary)');
+      const statusText = remaining > 0 ? `المتبقي عليه: ${remaining.toLocaleString()} ريال` : 
+                         (remaining < 0 ? `له رصيد فائض: ${Math.abs(remaining).toLocaleString()} ريال` : 'الحساب خالص (0 ريال)');
+
+      const phoneDisplay = customer.phone ? `📱 ${customer.phone}` : '⚠️ لا يوجد رقم هاتف مسجل';
+
+      itemDiv.innerHTML = `
+        <div class="customer-info">
+          <h3>${customer.name}</h3>
+          <div class="customer-meta">${phoneDisplay}</div>
+          <span class="balance-badge" style="color:${badgeColor}">${statusText}</span>
+        </div>
+        <div class="customer-actions">
+          <button class="btn btn-primary" onclick="openInvoiceModal(${customer.id})">🧾 الفاتورة</button>
+          <button class="btn btn-whatsapp" onclick="sendDirectWhatsApp(${customer.id})">📲 واتساب</button>
+          <button class="btn btn-secondary" onclick="openDetailsModal(${customer.id})">📋 الكشف</button>
+          <button class="btn btn-outline" title="تعديل الاسم والرقم" onclick="openEditCustomerModal(${customer.id})">✏️</button>
+          <button class="btn btn-outline" style="color:var(--danger); border-color:#ffcdd2;" onclick="deleteCustomer(${customer.id})">🗑️</button>
+        </div>
+      `;
+      listEl.appendChild(itemDiv);
+    });
+  }
+
+  function deleteCustomer(id) {
+    if (confirm("هل أنت متأكد من حذف هذا الزبون وجميع فواتيره نهائياً؟")) {
+      appData.customers = appData.customers.filter(c => c.id !== id);
+      autoSaveDB();
+    }
+  }
+
+  // --- عرض الفاتورة ---
+  let currentInvoiceCustomer = null;
+
+  function openInvoiceModal(customerId) {
+    const customer = appData.customers.find(c => c.id === customerId);
+    if (!customer) return;
+    currentInvoiceCustomer = customer;
+
+    document.getElementById('invStoreName').innerText = appData.settings.storeName;
+    document.getElementById('invOwnerName').innerText = `إدارة: ${appData.settings.ownerName}`;
+    document.getElementById('invCustomerName').innerText = customer.name;
+    document.getElementById('invMonth').innerText = appData.settings.month;
+
+    const tbody = document.getElementById('invTableBody');
+    tbody.innerHTML = '';
+
+    const debts = customer.transactions.filter(t => t.type === 'DEBT');
+    if (debts.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="center">لا توجد مشتريات مسجلة</td></tr>';
+    } else {
+      debts.forEach((t, index) => {
+        const totalVal = Number(t.price || t.amount || 0);
+        const qtyVal = Number(t.qty || 1);
+        const unitVal = t.unitPrice ? Number(t.unitPrice) : (qtyVal > 0 ? totalVal / qtyVal : totalVal);
+        tbody.innerHTML += `
+          <tr>
+            <td class="center">${index + 1}</td>
+            <td>${t.item}</td>
+            <td class="center">${qtyVal}</td>
+            <td class="center">${unitVal.toLocaleString()}</td>
+            <td class="center">${totalVal.toLocaleString()}</td>
+          </tr>
+        `;
+      });
+    }
+
+    const { totalDebt, totalPaid, remaining } = calculateCustomerTotals(customer);
+    document.getElementById('invTotalDebt').innerText = `${totalDebt.toLocaleString()} ريال`;
+    document.getElementById('invTotalPaid').innerText = `${totalPaid.toLocaleString()} ريال`;
+    document.getElementById('invRemaining').innerText = `${remaining.toLocaleString()} ريال`;
+
+    document.getElementById('invoiceModal').style.display = 'flex';
+  }
+
+  // --- توليد وحفظ الفاتورة كصورة PNG بدون الحاجة لأي مكتبة خارجية (Pure Canvas API) ---
+  function downloadInvoiceAsPNG() {
+    if (!currentInvoiceCustomer) return;
+    const customer = currentInvoiceCustomer;
+    const { totalDebt, totalPaid, remaining } = calculateCustomerTotals(customer);
+    const debts = customer.transactions.filter(t => t.type === 'DEBT');
+
+    const scale = 2; // دقة عالية (Retina)
+    const width = 760;
+    const headerHeight = 220;
+    const tableHeaderHeight = 44;
+    const rowHeight = 40;
+    const rowsCount = Math.max(debts.length, 1);
+    const footerHeight = 165;
+    const height = headerHeight + tableHeaderHeight + (rowsCount * rowHeight) + footerHeight;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // خلفية بيضاء بالكامل
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+
+    // إطار الفاتورة الخارجي
+    ctx.strokeStyle = '#212121';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 16, width - 32, height - 32);
+
+    ctx.direction = 'rtl';
+    ctx.fillStyle = '#212121';
+
+    // اسم البقالة وصاحبها
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 26px system-ui, Tahoma, Arial';
+    ctx.fillText(appData.settings.storeName, width / 2, 62);
+
+    ctx.font = '17px system-ui, Tahoma, Arial';
+    ctx.fillStyle = '#424242';
+    ctx.fillText(`إدارة: ${appData.settings.ownerName}`, width / 2, 98);
+
+    // خط فاصل علوي
+    ctx.beginPath();
+    ctx.moveTo(16, 120);
+    ctx.lineTo(width - 16, 120);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // بيانات الزبون والشهر
+    ctx.fillStyle = '#212121';
+    ctx.font = 'bold 18px system-ui, Tahoma, Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText(`اسم الزبون: ${customer.name}`, width - 32, 158);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(`حساب شهر: ${appData.settings.month}`, width - 32, 190);
+
+    // قياس الأعمدة الرقمية وفق أطول قيمة فعلية، وترك بقية العرض لخانة الصنف.
+    const tableLeft = 32;
+    const tableRight = width - 32;
+    const tableWidth = tableRight - tableLeft;
+    ctx.font = '16px system-ui, Tahoma, Arial';
+    const serialW = 38;
+    const qtyTexts = debts.map(t => String(Number(t.qty || 1))).concat(['الكمية']);
+    const unitTexts = debts.map(t => {
+      const total = Number(t.price || t.amount || 0), qty = Number(t.qty || 1);
+      return (t.unitPrice ? Number(t.unitPrice) : (qty > 0 ? total / qty : total)).toLocaleString();
+    }).concat(['سعر الوحدة']);
+    const totalTexts = debts.map(t => Number(t.price || t.amount || 0).toLocaleString()).concat(['الإجمالي']);
+    const measured = arr => Math.max(...arr.map(v => ctx.measureText(v).width));
+    const qtyW = Math.max(54, measured(qtyTexts) + 16);
+    const unitW = Math.max(88, measured(unitTexts) + 16);
+    const totalW = Math.max(88, measured(totalTexts) + 16);
+    const col5Left = tableLeft;
+    const col4Left = col5Left + totalW;
+    const col3Left = col4Left + unitW;
+    const col2Left = col3Left + qtyW;
+    const col1Left = tableRight - serialW;
+    const itemW = Math.max(90, col1Left - col2Left);
+
+    let y = headerHeight;
+
+    // ترويسة الجدول
+    ctx.fillStyle = '#eeeeee';
+    ctx.fillRect(tableLeft, y, tableWidth, tableHeaderHeight);
+    ctx.strokeStyle = '#212121';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(tableLeft, y, tableWidth, tableHeaderHeight);
+
+    ctx.fillStyle = '#212121';
+    ctx.font = 'bold 16px system-ui, Tahoma, Arial';
+    ctx.textAlign = 'center';
+    const thTextY = y + 28;
+    ctx.fillText('م', (col1Left + tableRight) / 2, thTextY);
+    ctx.fillText('الكمية', (col3Left + col2Left) / 2, thTextY);
+    ctx.fillText('سعر الوحدة', (col4Left + col3Left) / 2, thTextY);
+    ctx.fillText('الإجمالي', (col5Left + col4Left) / 2, thTextY);
+
+    ctx.textAlign = 'right';
+    ctx.fillText('الصنف', col1Left - 12, thTextY);
+
+    // رسم خطوط الأعمدة الرأسية للترويسة
+    [col1Left, col2Left, col3Left, col4Left].forEach(xPos => {
+      ctx.beginPath();
+      ctx.moveTo(xPos, y);
+      ctx.lineTo(xPos, y + tableHeaderHeight);
+      ctx.stroke();
+    });
+
+    y += tableHeaderHeight;
+
+    // صفوف الأصناف
+    ctx.font = '16px system-ui, Tahoma, Arial';
+    if (debts.length === 0) {
+      ctx.strokeRect(tableLeft, y, tableWidth, rowHeight);
+      ctx.textAlign = 'center';
+      ctx.fillText('لا توجد مشتريات مسجلة', width / 2, y + 26);
+      y += rowHeight;
+    } else {
+      debts.forEach((t, idx) => {
+        const totalVal = Number(t.price || t.amount || 0);
+        const qtyVal = Number(t.qty || 1);
+        const unitVal = t.unitPrice ? Number(t.unitPrice) : (qtyVal > 0 ? totalVal / qtyVal : totalVal);
+
+        ctx.strokeRect(tableLeft, y, tableWidth, rowHeight);
+        [col1Left, col2Left, col3Left, col4Left].forEach(xPos => {
+          ctx.beginPath();
+          ctx.moveTo(xPos, y);
+          ctx.lineTo(xPos, y + rowHeight);
+          ctx.stroke();
+        });
+
+        const rowTextY = y + 26;
+        ctx.textAlign = 'center';
+        ctx.fillText(String(idx + 1), (col1Left + tableRight) / 2, rowTextY);
+        ctx.fillText(String(qtyVal), (col3Left + col2Left) / 2, rowTextY);
+        ctx.fillText(unitVal.toLocaleString(), (col4Left + col3Left) / 2, rowTextY);
+        ctx.fillText(totalVal.toLocaleString(), (col5Left + col4Left) / 2, rowTextY);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(String(t.item), col1Left - 10, rowTextY, Math.max(45, itemW - 18));
+
+        y += rowHeight;
+      });
+    }
+
+    // ملخص الإجماليات أسفل الفاتورة
+    y += 18;
+    ctx.beginPath();
+    ctx.moveTo(tableLeft, y);
+    ctx.lineTo(tableRight, y);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    y += 30;
+    ctx.font = '17px system-ui, Tahoma, Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText('إجمالي المشتريات:', tableRight, y);
+    ctx.textAlign = 'left';
+    ctx.fillText(`${totalDebt.toLocaleString()} ريال`, tableLeft, y);
+
+    y += 30;
+    ctx.textAlign = 'right';
+    ctx.fillText('إجمالي المدفوع / المسدد:', tableRight, y);
+    ctx.textAlign = 'left';
+    ctx.fillText(`${totalPaid.toLocaleString()} ريال`, tableLeft, y);
+
+    y += 14;
+    ctx.beginPath();
+    ctx.moveTo(tableLeft, y);
+    ctx.lineTo(tableRight, y);
+    ctx.strokeStyle = '#bdbdbd';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    y += 32;
+    ctx.fillStyle = '#1b5e20';
+    ctx.font = 'bold 20px system-ui, Tahoma, Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText('الصافي المتبقي المطلوب:', tableRight, y);
+    ctx.textAlign = 'left';
+    ctx.fillText(`${remaining.toLocaleString()} ريال`, tableLeft, y);
+
+    ctx.save();
+    ctx.globalAlpha = 0.48;
+    ctx.fillStyle = '#52615a';
+    ctx.font = '11px Cairo, Tahoma, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('الدفتر الذكي nag3mad', width / 2, height - 12);
+    ctx.restore();
+
+    // تنزيل الصورة بصيغة PNG
+    const link = document.createElement('a');
+    const safeName = customer.name.replace(/\s+/g, '_');
+    link.download = `فاتورة_${safeName}_${appData.settings.month}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  // --- إرسال رسالة واتساب مباشرة للرقم المحفوظ ---
+  function sendDirectWhatsApp(customerId) {
+    const customer = appData.customers.find(c => c.id === customerId);
+    if (!customer) return;
+
+    let rawPhone = customer.phone ? customer.phone.replace(/\D/g, '') : '';
+    if (!rawPhone) {
+      const entered = prompt(`لا يوجد رقم هاتف محفوظ للزبون "${customer.name}".\nيرجى إدخال رقم الواتساب لحفظه والإرسال إليه (مثال: 777123456):`);
+      if (!entered) return;
+      rawPhone = entered.replace(/\D/g, '');
+      if (!rawPhone) return;
+      customer.phone = entered.trim();
+      autoSaveDB();
+    }
+
+    if (rawPhone.startsWith('00')) {
+      rawPhone = rawPhone.substring(2);
+    } else if (rawPhone.startsWith('0') && rawPhone.length === 10) {
+      rawPhone = '967' + rawPhone.substring(1);
+    } else if (rawPhone.startsWith('7') && rawPhone.length === 9) {
+      rawPhone = '967' + rawPhone;
+    }
+
+    const { totalDebt, totalPaid, remaining } = calculateCustomerTotals(customer);
+
+    let msg = `*${appData.settings.storeName}*\n`;
+    msg += `الأخ الكريم: *${customer.name}*\n`;
+    msg += `كشف حساب شهر: *${appData.settings.month}*\n`;
+    msg += `------------------------\n`;
+
+    let counter = 1;
+    customer.transactions.forEach((t) => {
+      const val = Number(t.price || t.amount || 0);
+      if (t.type === 'DEBT') {
+        msg += `${counter++}. ${t.item} (${t.qty || 1} × ${(t.unitPrice || val).toLocaleString()}) = ${val.toLocaleString()} ريال\n`;
+      } else {
+        msg += `✅ سداد دفعة: ${val.toLocaleString()} ريال\n`;
+      }
+    });
+
+    msg += `------------------------\n`;
+    msg += `إجمالي المشتريات: ${totalDebt.toLocaleString()} ريال\n`;
+    msg += `المدفوع: ${totalPaid.toLocaleString()} ريال\n`;
+    msg += `*الصافي المتبقي المطلوب: ${remaining.toLocaleString()} ريال*`;
+
+    const url = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  // --- كشف الحساب التفصيلي وحذف العمليات ---
+  function openDetailsModal(customerId) {
+    const customer = appData.customers.find(c => c.id === customerId);
+    if (!customer) return;
+
+    document.getElementById('detailsCustomerTitle').innerText = `كشف حساب: ${customer.name}`;
+    const container = document.getElementById('customerTransactionsList');
+
+    if (customer.transactions.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:#757575;">لا توجد عمليات مسجلة لهذا الزبون.</p>';
+    } else {
+      let html = '<table class="inv-table"><thead><tr><th>النوع</th><th>الصنف</th><th class="center">الكمية</th><th class="center">سعر الوحدة</th><th class="center">الإجمالي</th><th class="center">حذف</th></tr></thead><tbody>';
+      customer.transactions.forEach(t => {
+        const isDebt = t.type === 'DEBT';
+        const val = Number(t.price || t.amount || 0);
+        const qty = Number(t.qty || 1);
+        const unit = t.unitPrice ? Number(t.unitPrice) : val;
+        html += `
+          <tr>
+            <td style="color:${isDebt ? '#c62828' : '#2e7d32'}; font-weight:bold;">${isDebt ? 'دين' : 'سداد'}</td>
+            <td>${t.item} ${t.date ? `<br><small style="color:#757575">${t.date}</small>` : ''}</td>
+            <td class="center">${isDebt ? qty : '-'}</td>
+            <td class="center">${isDebt ? unit.toLocaleString() : '-'}</td>
+            <td class="center">${val.toLocaleString()}</td>
+            <td class="center">
+              <button class="btn btn-danger" style="padding:4px 8px; font-size:0.8rem;" onclick="deleteTransaction(${customer.id}, ${t.id})">حذف</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    document.getElementById('detailsModal').style.display = 'flex';
+  }
+
+  function deleteTransaction(customerId, transId) {
+    if (!confirm("هل تريد حذف هذه العملية؟")) return;
+    const customer = appData.customers.find(c => c.id === customerId);
+    if (customer) {
+      customer.transactions = customer.transactions.filter(t => t.id !== transId);
+      autoSaveDB();
+      openDetailsModal(customerId);
+    }
+  }
+
+  // --- الإعدادات والنسخ الاحتياطي ---
+  function openSettings() {
+    document.getElementById('setStoreName').value = appData.settings.storeName;
+    document.getElementById('setOwnerName').value = appData.settings.ownerName;
+    document.getElementById('setMonth').value = appData.settings.month;
+    document.getElementById('settingsModal').style.display = 'flex';
+  }
+
+  function saveSettings() {
+    appData.settings.storeName = document.getElementById('setStoreName').value.trim() || "بقالة الأمانة";
+    appData.settings.ownerName = document.getElementById('setOwnerName').value.trim() || "صاحب البقالة";
+    appData.settings.month = document.getElementById('setMonth').value.trim() || "الشهر الحالي";
+    autoSaveDB();
+    closeModal('settingsModal');
+  }
+
+  async function exportBackup() {
+    if (!activeEncryptionKey) { alert('افتح الدفتر أولاً لإنشاء نسخة احتياطية مشفرة.'); return; }
+    await persistEncryptedData();
+    const backup = {format:'smart-ledger-encrypted-backup-v1', pin:localStorage.getItem('smart_ledger_pin_v1'), encrypted:JSON.parse(localStorage.getItem('smart_ledger_encrypted_v1'))};
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `نسخة_ديون_البقالة_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (imported && imported.format === 'smart-ledger-encrypted-backup-v1' && imported.encrypted) {
+          const pin = prompt('أدخل الرقم السري الذي حُفظت به النسخة الاحتياطية:');
+          if (!pin) return;
+          const pinInfo = JSON.parse(imported.pin);
+          hashPin(pin,base64ToBytes(pinInfo.salt)).then(async hash => {
+            if(hash!==pinInfo.hash){alert('الرقم السري غير صحيح.');return;}
+            const key=await derivePinEncryptionKey(pin,base64ToBytes(pinInfo.salt));
+            appData=await decryptPayload(imported.encrypted,key);
+            activeEncryptionKey=key;
+            localStorage.setItem('smart_ledger_pin_v1',imported.pin);
+            await persistEncryptedData(); renderCustomers();
+            alert('تمت استعادة النسخة الاحتياطية المشفرة بنجاح.');
+          }).catch(()=>alert('تعذر فك النسخة الاحتياطية.'));
+        } else if(imported && Array.isArray(imported.customers)) {
+          if(!activeEncryptionKey){alert('افتح الدفتر أولاً ثم أعد الاستعادة.');return;}
+          appData=imported; autoSaveDB(); alert('تم استيراد البيانات وإعادة حفظها مشفرة.');
+        } else alert('ملف النسخة الاحتياطية غير صالح.');
+      } catch (err) {
+        alert("❌ حدث خطأ أثناء قراءة الملف.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  // حماية محلية برقم سري مشتق بـ PBKDF2 ولا يُحفظ الرقم نفسه.
+  const PIN_STORAGE_KEY='smart_ledger_pin_v1';
+  const BIOMETRIC_KEY='smart_ledger_biometric_v1';
+  async function hashPin(pin,salt,iterations=310000) {
+    if(!window.crypto || !window.crypto.subtle) throw new Error('التشفير غير متاح هنا. افتح التطبيق عبر HTTPS في Chrome أو Edge.');
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations,hash:'SHA-256'},key,256);
+    return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  function base64ToBytes(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0));}
+  function bytesToBase64(v){return btoa(String.fromCharCode(...new Uint8Array(v)));}
+  function showLockScreen(){
+    const configured=!!localStorage.getItem(PIN_STORAGE_KEY);
+    document.getElementById('pinSetupFields').style.display=configured?'none':'block';
+    document.getElementById('pinLoginFields').style.display=configured?'block':'none';
+    document.getElementById('lockMessage').innerText=configured?'بيانات الزبائن محفوظة بتشفير AES-GCM. أدخل الرقم السري لفك التشفير.':'أنشئ رقماً سرياً؛ ستُشفّر بيانات الزبائن قبل حفظها على الجهاز.';
+    document.getElementById('lockScreen').style.display='flex';
+    document.getElementById('lockError').innerText='';
+    const hasBio=!!localStorage.getItem(BIOMETRIC_KEY);
+    document.getElementById('biometricButton').style.display=hasBio?'block':'none';
+    document.getElementById('enableBiometricButton').style.display=configured&&!hasBio?'block':'none';
+  }
+  async function createPin(){
+    const pin=document.getElementById('newPin').value, confirmPin=document.getElementById('confirmPin').value;
+    if(!/^\d{4,12}$/.test(pin)){document.getElementById('lockError').innerText='استخدم من 4 إلى 12 رقماً.';return;}
+    if(pin!==confirmPin){document.getElementById('lockError').innerText='الرقمان غير متطابقين.';return;}
+    try{
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const hash=await hashPin(pin,salt);
+      activeEncryptionKey=await derivePinEncryptionKey(pin,salt);
+      localStorage.setItem(PIN_STORAGE_KEY,JSON.stringify({salt:bytesToBase64(salt),hash}));
+      await persistEncryptedData();
+      document.getElementById('newPin').value='';document.getElementById('confirmPin').value='';
+      document.getElementById('lockScreen').style.display='none';renderCustomers();
+    }catch(e){document.getElementById('lockError').innerText=e.message||'تعذر إعداد التشفير.';}
+  }
+  async function unlockApp(){
+    const pin=document.getElementById('unlockPin').value,error=document.getElementById('lockError');
+    try{
+      const saved=JSON.parse(localStorage.getItem(PIN_STORAGE_KEY));if(!saved){showLockScreen();return;}
+      const salt=base64ToBytes(saved.salt);
+      // توافق مع الإصدار السابق الذي اشتق بصمة الرقم السري باستخدام 180,000 دورة.
+      // الإصدار الحالي يستخدم 310,000 دورة؛ نقبل البصمتين ثم نرحّل التخزين تلقائياً.
+      const currentHash=await hashPin(pin,salt,310000);
+      const legacyHash=await hashPin(pin,salt,180000);
+      if(currentHash!==saved.hash && legacyHash!==saved.hash){
+        error.innerText='الرقم السري غير صحيح. تأكد من استخدام الرقم الذي أنشأته في النسخة السابقة.';
+        return;
+      }
+      const key=await derivePinEncryptionKey(pin,salt);
+      const encrypted=localStorage.getItem(ENCRYPTED_STORAGE_KEY);
+      const legacyData=localStorage.getItem(STORAGE_KEY);
+      if(encrypted) appData=await decryptPayload(JSON.parse(encrypted),key);
+      else if(legacyData) appData=JSON.parse(legacyData);
+      else throw new Error('لم نعثر على بيانات الدفتر لهذا العنوان. افتح النسخة القديمة من نفس المتصفح والعنوان أو استعد نسخة احتياطية.');
+      activeEncryptionKey=key;await persistEncryptedData();
+      document.getElementById('unlockPin').value='';document.getElementById('lockScreen').style.display='none';renderCustomers();
+    }catch(e){error.innerText=e.name==='OperationError'?'تعذر فك التشفير: الرقم السري غير صحيح أو البيانات تالفة.':(e.message||'تعذر فتح الدفتر.');}
+  }
+  function lockApp(){showLockScreen();activeEncryptionKey=null;document.getElementById('unlockPin').value='';}
+
+  // تسجيل مصادقة حيوية على الجهاز عبر WebAuthn؛ تتطلب HTTPS ونطاقاً ثابتاً.
+  function newChallenge(){return crypto.getRandomValues(new Uint8Array(32));}
+  async function enableBiometric(){
+    const error=document.getElementById('lockError');
+    try{
+      if(!window.isSecureContext||!navigator.credentials||!window.PublicKeyCredential)throw new Error('تفعيل البصمة يتطلب نشر التطبيق عبر HTTPS على نطاق ثابت؛ لا يعمل من ملف HTML محلي.');
+      if(!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())throw new Error('لا توجد بصمة/مصادقة حيوية مدمجة متاحة في هذا الجهاز أو المتصفح.');
+      const credential=await navigator.credentials.create({publicKey:{
+        challenge:newChallenge(),rp:{name:'الدفتر الذكي',id:location.hostname},
+        user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'smart-ledger-user',displayName:'مستخدم الدفتر الذكي'},
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},
+        timeout:60000,attestation:'none'
+      }});
+      if(!credential)throw new Error('لم يكتمل تسجيل البصمة.');
+      localStorage.setItem(BIOMETRIC_KEY,JSON.stringify({credentialId:bytesToBase64(credential.rawId)}));
+      showLockScreen();error.innerText='تم تسجيل البصمة بنجاح. عند فتح الدفتر بالبصمة سيُطلب الرقم السري أيضاً لفك تشفير البيانات.';
+    }catch(e){error.innerText=e.message||'تعذر تفعيل البصمة.';}
+  }
+  async function biometricVerify(){
+    const error=document.getElementById('lockError');
+    try{
+      const saved=JSON.parse(localStorage.getItem(BIOMETRIC_KEY));
+      if(!saved||!window.isSecureContext)throw new Error('البصمة متاحة بعد نشر التطبيق عبر HTTPS فقط.');
+      await navigator.credentials.get({publicKey:{challenge:newChallenge(),allowCredentials:[{type:'public-key',id:base64ToBytes(saved.credentialId)}],userVerification:'required',timeout:60000}});
+      document.getElementById('lockMessage').innerText='تم التحقق بالبصمة. أدخل الرقم السري لإتمام فك التشفير.';
+      document.getElementById('unlockPin').focus();
+      error.innerText='نجح التحقق الحيوي؛ أدخل الرقم السري لفتح بيانات الدفتر.';
+    }catch(e){error.innerText=e.message||'فشل التحقق بالبصمة.';}
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&document.getElementById('lockScreen').style.display!=='none'){
+      if(localStorage.getItem(PIN_STORAGE_KEY))unlockApp();else createPin();
+    }
+  });
+  window.onload=()=>{
+    showLockScreen();
+    if(!window.crypto || !window.crypto.subtle){
+      document.getElementById('lockError').innerText='هذا العنوان لا يتيح التشفير الآمن. افتح التطبيق من رابط HTTPS (مثل GitHub Pages) وليس من ملف محلي.';
+    }
+    if(!localStorage.getItem(PIN_STORAGE_KEY))document.getElementById('newPin').focus();
+    else document.getElementById('unlockPin').focus();
+  };
+</script>
+</body>
+</html>
